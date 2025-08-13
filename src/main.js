@@ -1,0 +1,113 @@
+// CLI para el RPG
+import readlineSync from "readline-sync";
+import RPGService from "./RPGService.js";
+import Guerrero from "./tipo_personaje/guerrero.js";
+import Mago from "./tipo_personaje/mago.js";
+import Arma from "./tipo_personaje/tipo_ataque/arma.js";
+import Hechizo from "./tipo_personaje/tipo_ataque/hechizo.js";
+import {
+    Inventario,
+    Bonus,
+    RestaurarStamina,
+    VidaExtra,
+} from "./inventario/inventario.js";
+
+const service = new RPGService();
+
+function crearPersonaje() {
+    let nombre = '';
+    while (!nombre || nombre.trim() === '' || service.personajes.some(p => p.personaje.nombre === nombre.trim().toLowerCase())) {
+        nombre = readlineSync.question("Nombre del personaje: ");
+        if (!nombre || nombre.trim() === '') {
+            console.log("El nombre no puede estar vacío.");
+        } else if (service.personajes.some(p => p.personaje.nombre === nombre.trim().toLowerCase())) {
+            console.log("Ese nombre ya está en uso. Elige otro.");
+        }
+    }
+    nombre = nombre.trim().toLowerCase();
+    let tipo = '';
+    while (tipo !== 'guerrero' && tipo !== 'mago') {
+        tipo = readlineSync.question("Tipo (guerrero/mago): ").toLowerCase();
+        if (tipo !== 'guerrero' && tipo !== 'mago') {
+            console.log("Tipo inválido. Debe ser 'guerrero' o 'mago'.");
+        }
+    }
+    let personaje;
+    if (tipo === "guerrero") {
+        const arma = new Arma("Espada", 20, "corte");
+        personaje = new Guerrero(nombre, 100, 20, 3, null, "guerrero", 1, 25, 90);
+        personaje.arma = arma;
+    } else {
+        const hechizo = new Hechizo("Bola de Fuego", 30, 80);
+        personaje = new Mago(nombre, 80, 10, 2, null, "mago", 1, 35, 85);
+        personaje.hechizo = hechizo;
+    }
+    const inventario = new Inventario();
+    inventario.agregarItem(new Bonus(10));
+    inventario.agregarItem(new RestaurarStamina(20));
+    inventario.agregarItem(new VidaExtra(1));
+    personaje.personaje.item = inventario;
+    service.altaPersonaje(personaje);
+    console.log("Personaje creado!");
+}
+
+function menu() {
+    while (true) {
+        console.log("\n1. Crear personaje");
+        console.log("2. Listar personajes");
+        console.log("3. Jugar turno");
+        console.log("4. Listar Inventario del jugador");
+        console.log("5. Salir");
+        let op = '';
+        while (!['1','2','3','4','5'].includes(op)) {
+            op = readlineSync.question("Opcion: ");
+            if (!['1','2','3','4','5'].includes(op)) {
+                console.log("Opcion invalida");
+            }
+        }
+        if (op === "1") crearPersonaje();
+        else if (op === "2") {
+            if (service.personajes.length === 0) {
+                console.log("No hay personajes registrados.");
+            } else {
+                service.personajes.forEach(pj => {
+                    console.log(`Personaje: ${pj.personaje.nombre} | Clase: ${pj.personaje.clase}`);
+                });
+            }
+        }
+        else if (op === "3") {
+            if (service.personajes.length === 0) {
+                console.log("No hay personajes registrados.");
+            } else {
+                let nombre = '';
+                while (!nombre || !service.personajes.some(p => p.personaje.nombre === nombre.trim().toLowerCase())) {
+                    nombre = readlineSync.question("Nombre del personaje: ");
+                    if (!nombre || nombre.trim() === '') {
+                        console.log("El nombre no puede estar vacío.");
+                    } else if (!service.personajes.some(p => p.personaje.nombre === nombre.trim().toLowerCase())) {
+                        console.log("Personaje no encontrado.");
+                    }
+                }
+                service.jugarTurno(nombre.trim().toLowerCase());
+            }
+        } else if (op === "4") {
+            if (service.personajes.length === 0) {
+                console.log("No hay personajes registrados.");
+            } else {
+                let nombre = '';
+                while (!nombre || !service.personajes.some(p => p.personaje.nombre === nombre.trim().toLowerCase())) {
+                    nombre = readlineSync.question("Nombre del personaje: ");
+                    if (!nombre || nombre.trim() === '') {
+                        console.log("El nombre no puede estar vacío.");
+                    } else if (!service.personajes.some(p => p.personaje.nombre === nombre.trim().toLowerCase())) {
+                        console.log("Personaje no encontrado.");
+                    }
+                }
+                const pj = service.personajes.find(p => p.personaje.nombre === nombre.trim().toLowerCase());
+                console.log("Inventario de", nombre.trim().toLowerCase(), ":", pj.personaje.item.items);
+            }
+        } else if (op === "5") break;
+    }
+}
+
+menu();
