@@ -1,6 +1,7 @@
 // CLI para el RPG
 import readlineSync from "readline-sync";
 import RPGService from "./RPGService.js";
+import Enemigo from "./Enemigo.js";
 import Guerrero from "./tipo_personaje/guerrero.js";
 import Mago from "./tipo_personaje/mago.js";
 import Arma from "./tipo_personaje/tipo_ataque/arma.js";
@@ -88,7 +89,42 @@ function menu() {
                         console.log("Personaje no encontrado.");
                     }
                 }
-                service.jugarTurno(nombre.trim().toLowerCase());
+                const pj = service.personajes.find(p => p.personaje.nombre === nombre.trim().toLowerCase());
+                const enemigo = new Enemigo(15, 80);
+                let turno = 1;
+                let vidaJugador = pj.personaje.vidas * 30;
+                let vidaEnemigo = 100;
+                console.log(`\n¡Comienza la pelea entre ${pj.personaje.nombre} y el enemigo!`);
+                while (vidaJugador > 0 && vidaEnemigo > 0) {
+                    console.log(`\n--- Turno ${turno} ---`);
+                    // Ataca el jugador
+                    if (pj.atacar) {
+                        if (pj.arma) {
+                            pj.arma.atacar(pj.personaje.nombre);
+                            vidaEnemigo -= pj.arma.danio;
+                        } else if (pj.hechizo) {
+                            pj.hechizo.lanzar(pj.personaje.nombre);
+                            vidaEnemigo -= pj.hechizo.poder;
+                        } else {
+                            pj.personaje.atacar();
+                            vidaEnemigo -= 10;
+                        }
+                    }
+                    if (vidaEnemigo <= 0) {
+                        console.log("¡Ganaste! El enemigo fue derrotado.");
+                        break;
+                    }
+                    // Ataca el enemigo
+                    enemigo.atacar();
+                    vidaJugador -= enemigo.poderAtaque;
+                    if (vidaJugador <= 0) {
+                        console.log("Perdiste... El enemigo te derrotó.");
+                        break;
+                    }
+                    console.log(`Vida de ${pj.personaje.nombre}: ${vidaJugador}`);
+                    console.log(`Vida del enemigo: ${vidaEnemigo}`);
+                    turno++;
+                }
             }
         } else if (op === "4") {
             if (service.personajes.length === 0) {
