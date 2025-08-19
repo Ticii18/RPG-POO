@@ -1,5 +1,5 @@
-import Enemigo from "../Enemigo.js";
-import Personaje from "../Personaje.js";
+import Enemigo from "../jugadores/Enemigo.js";
+import Personaje from "../jugadores/Personaje.js";
 
 class Guerrero{
     constructor(nombre, stamina, defensa, vidas, item, clase, nivel, poderAtaque, precisionAtaque){
