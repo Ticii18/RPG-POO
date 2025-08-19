@@ -34,14 +34,17 @@ function crearPersonaje() {
         }
     }
     let personaje;
-    if (tipo === "guerrero") {
+    if (tipo === "guerrero" || tipo === "1") {
         const arma = new Arma("Espada", 20, "corte");
         personaje = new Guerrero(nombre, 100, 20, 3, null, "guerrero", 1, 25, 90);
         personaje.arma = arma;
-    } else {
+    } else if (tipo === "mago" || tipo === "2") {
         const hechizo = new Hechizo("Bola de Fuego", 30, 80);
         personaje = new Mago(nombre, 80, 10, 2, null, "mago", 1, 35, 85);
         personaje.hechizo = hechizo;
+    }
+    else{
+        console.log(nombre + " no es un tipo de personaje válido. Debe ser 'guerrero' o 'mago'.");
     }
     const inventario = new Inventario();
     inventario.agregarItem(new Bonus(10));
